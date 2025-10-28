@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+</head>
+
+<body>
+  
+</body>
+
+</html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>فورم بيانات الطلاب</title>
+
+<!-- Cairo font -->
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    /* ألوان محاولة مطابقة للتدرج في الصورة */
+    --g1: #0fa174; /* أعلى التدرج */
+    --g2: #0a8b4e; /* منتصف */
+    --g3: #0a6b45; /* أسفل */
+    --glass-bg: rgba(255,255,255,0.08);
+    --input-bg: rgba(255,255,255,0.06);
+    --input-border: rgba(255,255,255,0.08);
+    --accent-1: #00e676;
+    --accent-2: #00c853;
+    --white: #ffffff;
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%; margin:0; font-family:"Cairo",sans-serif; background: linear-gradient(180deg,var(--g1),var(--g2) 50%,var(--g3)); -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;}
+
+  /* container center */
+  .wrap{
+    min-height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:30px;
+  }
+
+  /* card */
+  .card{
+    width:380px;
+    max-width:92%;
+    border-radius:26px;
+    padding:34px 28px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03));
+    box-shadow: 0 12px 30px rgba(3,20,12,0.25);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.04);
+    position: relative;
+    color:var(--white);
+    text-align:center;
+  }
+
+  /* subtle outer rounded stroke to mimic image */
+  .card::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:26px;
+    padding:1px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(0,0,0,0.03));
+    -webkit-mask: linear-gradient(#000,#000) content-box, linear-gradient(#000,#000);
+    -webkit-mask-composite: xor;
+            mask-composite: exclude;
+    pointer-events:none;
+  }
+
+  /* avatar circle */
+  .avatar{
+    width:92px;
+    height:92px;
+    border-radius:50%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    margin: 0 auto 10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid rgba(255,255,255,0.04);
+  }
+
+  /* title */
+  h1.title{
+    margin:6px 0 22px;
+    font-size:26px;
+    font-weight:800;
+    letter-spacing:0.4px;
+  }
+
+  /* inputs stacked */
+  .inputs{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    margin-bottom:18px;
+  }
+
+  .field{
+    position:relative;
+  }
+
+  input[type="text"], input[type="tel"]{
+    width:100%;
+    padding:14px 18px;
+    border-radius:28px;
+    border: 1px solid var(--input-border);
+    background: var(--input-bg);
+    color:var(--white);
+    font-size:15px;
+    outline:none;
+    text-align:center;
+    transition: box-shadow .18s, transform .12s;
+  }
+
+  input::placeholder{ color: rgba(255,255,255,0.55); }
+
+  input:focus{
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25), 0 0 0 6px rgba(0,0,0,0.03) inset;
+    transform: translateY(-1px);
+  }
+
+  /* small helper invalid */
+  .invalid-note{
+    display:none;
+    font-size:12px;
+    color:#ffdcdc;
+    margin-top:6px;
+  }
+  .field.invalid .invalid-note{ display:block; color:#ffdcdc; }
+
+  /* send button */
+  .send-row{
+    margin-top:6px;
+  }
+
+  button.send{
+    width:100%;
+    padding:14px;
+    border-radius:28px;
+    border:none;
+    font-size:18px;
+    font-weight:700;
+    cursor:pointer;
+    color:var(--white);
+    background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+    box-shadow: 0 10px 22px rgba(2,100,50,0.18);
+    transition: transform .12s, filter .12s;
+  }
+  button.send:active{ transform: translateY(1px); }
+  button.send[disabled]{
+    opacity:0.45;
+    cursor:not-allowed;
+    filter: grayscale(.12);
+    box-shadow:none;
+  }
+
+  /* small responsive tweaks */
+  @media (max-width:420px){
+    .card{ padding:24px 18px; border-radius:20px; }
+    .avatar{ width:76px; height:76px;}
+    h1.title{ font-size:22px; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <form id="studentForm" class="card" autocomplete="off" onsubmit="return false;">
+      <!-- avatar: simple SVG person in lab coat (generic, not real person) -->
+      <div class="avatar" aria-hidden="true">
+        <!-- inline SVG to control look exactly -->
+        <svg width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <circle cx="32" cy="20" r="12" fill="rgba(255,255,255,0.08)"/>
+          <path d="M20 46c2-6 8-8 12-8s10 2 12 8v6H20v-6z" fill="rgba(255,255,255,0.06)"/>
+          <path d="M28 28h8v2h-8z" fill="rgba(255,255,255,0.12)"/>
+          <path d="M24 38c2-1 4-2 8-2s6 1 8 2" stroke="rgba(255,255,255,0.12)" stroke-width="1.2" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <h1 class="title">فورم بيانات الطلاب</h1>
+
+      <div class="inputs">
+        <div class="field" id="f-name">
+          <input id="name" type="text" placeholder="الاسم..." />
+        </div>
+
+        <div class="field" id="f-phone">
+          <input id="phone" type="tel" placeholder="رقم الهاتف... (11 رقم)" inputmode="numeric" maxlength="11" />
+          <div class="invalid-note">لازم يكون رقم مكون من 11 رقم فقط.</div>
+        </div>
+
+        <div class="field" id="f-parent">
+          <input id="parent" type="tel" placeholder="رقم ولي الأمر... (11 رقم)" inputmode="numeric" maxlength="11" />
+          <div class="invalid-note">لازم يكون رقم مكون من 11 رقم فقط.</div>
+        </div>
+
+        <div class="field" id="f-class">
+          <input id="class" type="text" placeholder="الصف..." />
+        </div>
+
+        <div class="field" id="f-time">
+          <input id="time" type="text" placeholder="ميعاد الحصة..." />
+        </div>
+
+        <div class="field" id="f-country">
+          <input id="country" type="text" placeholder="البلد..." />
+        </div>
+      </div>
+
+      <div class="send-row">
+        <button id="sendBtn" class="send" disabled>إرسال</button>
+      </div>
+    </form>
+  </div>
+
+<script>
+  // عناصر
+  const form = document.getElementById('studentForm');
+  const inputs = {
+    name: document.getElementById('name'),
+    phone: document.getElementById('phone'),
+    parent: document.getElementById('parent'),
+    class: document.getElementById('class'),
+    time: document.getElementById('time'),
+    country: document.getElementById('country')
+  };
+  const sendBtn = document.getElementById('sendBtn');
+
+  // helper: only digits
+  function onlyDigits(str){ return /^\d+$/.test(str); }
+
+  // validate each field: all non-empty; phone & parent exactly 11 digits numeric
+  function validateAll(){
+    const name = inputs.name.value.trim();
+    const phone = inputs.phone.value.trim();
+    const parent = inputs.parent.value.trim();
+    const cls = inputs.class.value.trim();
+    const time = inputs.time.value.trim();
+    const country = inputs.country.value.trim();
+
+    // basic required
+    let ok = name && phone && parent && cls && time && country;
+
+    // phone/parent should be exactly 11 digits and numeric
+    const phoneOk = phone.length === 11 && onlyDigits(phone);
+    const parentOk = parent.length === 11 && onlyDigits(parent);
+
+    // update invalid classes for UI hint
+    toggleInvalid('f-phone', !phoneOk && phone.length>0);
+    toggleInvalid('f-parent', !parentOk && parent.length>0);
+
+    if(!phoneOk || !parentOk) ok = false;
+    return ok;
+  }
+
+  function toggleInvalid(fieldId, isInvalid){
+    const el = document.getElementById(fieldId);
+    if(!el) return;
+    if(isInvalid){
+      el.classList.add('invalid');
+    } else {
+      el.classList.remove('invalid');
+    }
+  }
+
+  // enable/disable button live
+  function refreshState(){
+    const valid = validateAll();
+    sendBtn.disabled = !valid;
+  }
+
+  // attach listeners
+  Object.values(inputs).forEach(inp=>{
+    inp.addEventListener('input', refreshState);
+    // prevent non-digit characters in numeric fields
+    if(inp.id === 'phone' || inp.id === 'parent'){
+      inp.addEventListener('keypress', (e)=>{
+        // allow control keys
+        if(e.ctrlKey || e.metaKey || e.altKey) return;
+        const ch = String.fromCharCode(e.which);
+        if(!/[\d]/.test(ch)) e.preventDefault();
+      });
+      // also remove non-digits on paste
+      inp.addEventListener('paste', (ev)=>{
+        ev.preventDefault();
+        const pasted = (ev.clipboardData || window.clipboardData).getData('text') || '';
+        const digits = pasted.replace(/\D/g,'').slice(0,11);
+        const cur = inp.value || '';
+        inp.value = (cur + digits).slice(0,11);
+        refreshState();
+      });
+    }
+  });
+
+  // build message and open whatsapp
+  sendBtn.addEventListener('click', ()=>{
+    if(!validateAll()) return;
+
+    const name = inputs.name.value.trim();
+    const phone = inputs.phone.value.trim();
+    const parent = inputs.parent.value.trim();
+    const cls = inputs.class.value.trim();
+    const time = inputs.time.value.trim();
+    const country = inputs.country.value.trim();
+
+    const message = `• فورم بيانات الطلاب 👥%0A1. الاسم: ${encodeURIComponent(name)}%0A2. رقم الهاتف: ${encodeURIComponent(phone)}%0A3. رقم ولي الأمر: ${encodeURIComponent(parent)}%0A4. الصف: ${encodeURIComponent(cls)}%0A5. ميعاد الحصة: ${encodeURIComponent(time)}%0A6. البلد: ${encodeURIComponent(country)}`;
+    // phone must be in international format without +
+    const dest = "201271997420"; // رقم الواتساب بالصيغة الدولية (بدون +)
+    const url = `https://wa.me/${dest}?text=${message}`;
+
+    // فتح في نافذة جديدة
+    window.open(url, "_blank");
+  });
+
+  // initial state
+  refreshState();
+
+  // extra: prevent form submit on Enter from navigating away; instead try enable send if valid
+  form.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      if(!sendBtn.disabled){
+        sendBtn.click();
+      }
+    }
+  });
+</script>
+</body>
+</html>
